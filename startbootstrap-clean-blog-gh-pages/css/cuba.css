@@ -1,0 +1,75 @@
+/* Colors: sea foam background, navy text, sun yellow, flag red */
+
+body {
+  background-color: #DCEBE6;
+  color: #17252B;
+  font-family: "Nunito Sans", Verdana, sans-serif;
+  line-height: 1.6;
+  margin: 0;
+}
+
+h1, h2 {
+  font-family: "Alfa Slab One", Georgia, serif;
+  font-weight: normal;
+  color: #0D3B4A;
+}
+
+a {
+  color: #002A8F;
+}
+
+a:hover {
+  color: #C8102E;
+}
+
+.top-banner {
+  background-color: #F2B632;
+  color: #0D3B4A;
+  padding: 40px 24px 20px;
+  border-bottom: 10px solid #0D3B4A;
+}
+
+.top-banner h1 {
+  font-size: 4.5rem;
+  margin: 0;
+}
+
+.top-banner a {
+  color: #0D3B4A;
+  font-weight: bold;
+  margin-right: 18px;
+}
+
+.top-banner a:hover {
+  color: #C8102E;
+}
+
+.main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 10px 24px 50px;
+}
+
+.section {
+  border-top: 6px solid #C8102E;
+  margin-top: 40px;
+  padding-top: 8px;
+}
+
+.section img,
+.section iframe {
+  max-width: 100%;
+}
+
+.section img {
+  height: auto;
+}
+
+.bottom-bar {
+  background-color: #0D3B4A;
+  padding: 22px 24px;
+}
+
+.bottom-bar a {
+  color: #F2B632;
+}
