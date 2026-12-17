@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cuban Word Dominoes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito+Sans:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    body {
+      background-color: #DCEBE6;
+      color: #17252B;
+      font-family: "Nunito Sans", Verdana, sans-serif;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    a { color: #002A8F; }
+    a:hover { color: #C8102E; }
+
+    /* header, left aligned like the Cuba page */
+    .top {
+      background-color: #F2B632;
+      border-bottom: 10px solid #0D3B4A;
+      padding: 30px 24px 18px;
+    }
+
+    .top h1 {
+      font-family: "Alfa Slab One", Georgia, serif;
+      font-weight: normal;
+      color: #0D3B4A;
+      font-size: 3rem;
+      margin: 0;
+    }
+
+    .top p {
+      max-width: 560px;
+      margin: 6px 0 0;
+    }
+
+    .wrap {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 24px 20px 50px;
+    }
+
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 20px;
+      margin-bottom: 18px;
+    }
+
+    .levels button, .newgame {
+      font-family: inherit;
+      font-size: 1rem;
+      padding: 6px 14px;
+      margin-right: 4px;
+      border: 2px solid #0D3B4A;
+      background-color: transparent;
+      color: #0D3B4A;
+      cursor: pointer;
+    }
+
+    .levels button[aria-pressed="true"] {
+      background-color: #0D3B4A;
+      color: #F2B632;
+    }
+
+    .newgame {
+      border-color: #C8102E;
+      color: #C8102E;
+      font-weight: bold;
+    }
+
+    .stats { font-weight: bold; }
+    .stats span { margin-right: 16px; }
+
+    .tip {
+      font-size: 0.9rem;
+      margin: 0 0 16px;
+    }
+
+    /* the domino tiles */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(var(--cols, 4), 1fr);
+      gap: 12px;
+    }
+
+    .tile {
+      position: relative;
+      aspect-ratio: 1 / 1.2;
+      padding: 0;
+      border: 0;
+      background: none;
+      cursor: pointer;
+      perspective: 700px;
+      font-family: inherit;
+    }
+
+    .tile:focus-visible {
+      outline: 4px solid #002A8F;
+      outline-offset: 2px;
+    }
+
+    .inner {
+      position: absolute;
+      inset: 0;
+      transform-style: preserve-3d;
+      transition: transform 0.4s;
+    }
+
+    .tile.flipped .inner,
+    .tile.matched .inner {
+      transform: rotateY(180deg);
+    }
+
+    .back, .front {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* back: black domino with a white line and pips */
+    .back {
+      background-color: #161616;
+      background-image:
+        radial-gradient(circle at 28% 14%, #F4EFE0 0 5px, transparent 6px),
+        radial-gradient(circle at 72% 14%, #F4EFE0 0 5px, transparent 6px),
+        radial-gradient(circle at 28% 34%, #F4EFE0 0 5px, transparent 6px),
+        radial-gradient(circle at 72% 34%, #F4EFE0 0 5px, transparent 6px),
+        radial-gradient(circle at 28% 66%, #F4EFE0 0 5px, transparent 6px),
+        radial-gradient(circle at 72% 66%, #F4EFE0 0 5px, transparent 6px),
+        radial-gradient(circle at 28% 86%, #F4EFE0 0 5px, transparent 6px),
+        radial-gradient(circle at 72% 86%, #F4EFE0 0 5px, transparent 6px);
+    }
+
+    .back::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      right: 8%;
+      top: 50%;
+      height: 3px;
+      background-color: #F4EFE0;
+    }
+
+    /* front: ivory tile with the word */
+    .front {
+      transform: rotateY(180deg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 8px;
+      background-color: #F4EFE0;
+      color: #0D3B4A;
+      font-weight: bold;
+      font-size: clamp(0.85rem, 2.6vw, 1.15rem);
+      overflow-wrap: anywhere;
+      border: 2px solid #161616;
+    }
+
+    .tile.es .front { border-top: 10px solid #F2B632; }
+    .tile.en .front { border-top: 10px solid #C8102E; }
+
+    .tile.matched .front { background-color: #FBE7A1; }
+
+    .note {
+      border-left: 6px solid #002A8F;
+      padding: 4px 0 4px 14px;
+      margin: 26px 0 0;
+      min-height: 3em;
+    }
+
+    .win {
+      background-color: #0D3B4A;
+      color: #FFFFFF;
+      padding: 12px 16px;
+      margin-top: 16px;
+    }
+
+    .win[hidden] { display: none; }
+
+    .back-link { margin-top: 34px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .inner { transition: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top">
+    <h1>Cuban Word Dominoes</h1>
+    <p>Dominoes are a big part of Cuban life, so I made the cards look like tiles. Flip them over and match each Cuban Spanish word with what it means.</p>
+  </div>
+
+  <div class="wrap">
+
+    <div class="bar">
+      <div class="levels" id="levelButtons">
+        <button type="button" data-level="easy" aria-pressed="true">Easy</button>
+        <button type="button" data-level="medium" aria-pressed="false">Medium</button>
+        <button type="button" data-level="hard" aria-pressed="false">Hard</button>
+      </div>
+      <button type="button" class="newgame" id="newGame">New game</button>
+    </div>
+
+    <div class="stats">
+      <span>Time: <span id="time">0:00</span></span>
+      <span>Moves: <span id="moves">0</span></span>
+      <span>Best: <span id="best">none yet</span></span>
+    </div>
+
+    <p class="tip">Yellow edge = Spanish word. Red edge = English meaning.</p>
+
+    <div class="board" id="board"></div>
+
+    <p class="note" id="note" aria-live="polite">Flip two tiles to start.</p>
+    <div class="win" id="win" hidden></div>
+
+    <p class="back-link"><a href="fromscratch.html">Back to the Cuba page</a></p>
+  </div>
+
+  <script>
+    // the words. add your own here! each one needs es, en, and a note
+    var WORDS = [
+      { es: "guagua",     en: "bus",                note: "Cubans say guagua for bus, like \"Voy en la guagua.\"" },
+      { es: "asere",      en: "friend",             note: "A friendly way to talk to a buddy in Cuban slang." },
+      { es: "yuma",       en: "foreigner",          note: "Cuban slang for a foreigner, often someone from the United States." },
+      { es: "chévere",    en: "cool",               note: "Used all over the Caribbean and Latin America for something great." },
+      { es: "bárbaro",    en: "awesome",            note: "Cubans use it to say something is great." },
+      { es: "candela",    en: "fire",               note: "Also used in Cuban speech when things are heating up." },
+      { es: "jaba",       en: "bag",                note: "A Cuban word for a shopping bag." },
+      { es: "guajiro",    en: "country person",     note: "Someone from the Cuban countryside." },
+      { es: "cafecito",   en: "little coffee",      note: "Strong, sweet espresso in a tiny cup." },
+      { es: "socio",      en: "pal",                note: "In Cuba it can mean a close friend, not just a business partner." },
+      { es: "congrí",     en: "rice and red beans", note: "A Cuban dish where the beans are cooked together with the rice." },
+      { es: "¿Qué bolá?", en: "What's up?",         note: "A common greeting between friends in Cuba." },
+      { es: "una fría",   en: "a cold beer",        note: "Short for a cold beer, like \"Dame una fría.\"" },
+      { es: "tostón",     en: "fried plantain",     note: "Plantain slices fried, flattened, and fried again." }
+    ];
+
+    var LEVELS = {
+      easy:   { pairs: 6,  cols: 4 },
+      medium: { pairs: 8,  cols: 4 },
+      hard:   { pairs: 10, cols: 5 }
+    };
+
+    var level = "easy";
+    var chosen = [];
+    var cards = [];
+    var first = null;
+    var second = null;
+    var locked = false;
+    var matched = 0;
+    var moves = 0;
+    var seconds = 0;
+    var timer = null;
+
+    var board = document.getElementById("board");
+    var timeEl = document.getElementById("time");
+    var movesEl = document.getElementById("moves");
+    var bestEl = document.getElementById("best");
+    var noteEl = document.getElementById("note");
+    var winEl = document.getElementById("win");
+
+    function shuffle(arr) {
+      for (var i = arr.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = temp;
+      }
+      return arr;
+    }
+
+    function formatTime(s) {
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    // best time is saved in the browser for each difficulty
+    function loadBest() {
+      try {
+        var v = localStorage.getItem("cubaDominoBest_" + level);
+        return v ? parseInt(v, 10) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveBest(s) {
+      try {
+        localStorage.setItem("cubaDominoBest_" + level, String(s));
+      } catch (e) {
+        // if saving fails the game still works
+      }
+    }
+
+    function showBest() {
+      var b = loadBest();
+      bestEl.textContent = b === null ? "none yet" : formatTime(b);
+    }
+
+    function startTimer() {
+      timer = setInterval(function () {
+        seconds++;
+        timeEl.textContent = formatTime(seconds);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    function newGame() {
+      stopTimer();
+      first = null;
+      second = null;
+      locked = false;
+      matched = 0;
+      moves = 0;
+      seconds = 0;
+      timeEl.textContent = "0:00";
+      movesEl.textContent = "0";
+      winEl.hidden = true;
+      noteEl.textContent = "Flip two tiles to start.";
+      showBest();
+
+      var setup = LEVELS[level];
+      chosen = shuffle(WORDS.slice()).slice(0, setup.pairs);
+
+      cards = [];
+      chosen.forEach(function (w, i) {
+        cards.push({ pair: i, lang: "es", text: w.es });
+        cards.push({ pair: i, lang: "en", text: w.en });
+      });
+      shuffle(cards);
+
+      board.innerHTML = "";
+      board.style.setProperty("--cols", setup.cols);
+
+      cards.forEach(function (c, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tile " + c.lang;
+        btn.setAttribute("aria-label", "Hidden tile");
+
+        var inner = document.createElement("span");
+        inner.className = "inner";
+
+        var back = document.createElement("span");
+        back.className = "back";
+
+        var front = document.createElement("span");
+        front.className = "front";
+        front.textContent = c.text;
+
+        inner.appendChild(back);
+        inner.appendChild(front);
+        btn.appendChild(inner);
+
+        btn.addEventListener("click", function () { flip(idx, btn); });
+        board.appendChild(btn);
+      });
+    }
+
+    function flip(idx, btn) {
+      if (locked) return;
+      if (btn.classList.contains("flipped") || btn.classList.contains("matched")) return;
+
+      if (timer === null) startTimer();
+
+      btn.classList.add("flipped");
+      btn.setAttribute("aria-label", cards[idx].text);
+
+      if (first === null) {
+        first = { btn: btn, card: cards[idx] };
+        return;
+      }
+
+      second = { btn: btn, card: cards[idx] };
+      moves++;
+      movesEl.textContent = moves;
+
+      // a match is the same pair, but one Spanish and one English
+      var isMatch = first.card.pair === second.card.pair && first.card.lang !== second.card.lang;
+
+      if (isMatch) {
+        first.btn.classList.add("matched");
+        second.btn.classList.add("matched");
+        matched++;
+
+        var w = chosen[first.card.pair];
+        noteEl.textContent = w.es + " means \"" + w.en + "\". " + w.note;
+
+        first = null;
+        second = null;
+
+        if (matched === chosen.length) win();
+      } else {
+        locked = true;
+        setTimeout(function () {
+          first.btn.classList.remove("flipped");
+          second.btn.classList.remove("flipped");
+          first.btn.setAttribute("aria-label", "Hidden tile");
+          second.btn.setAttribute("aria-label", "Hidden tile");
+          first = null;
+          second = null;
+          locked = false;
+        }, 900);
+      }
+    }
+
+    function win() {
+      stopTimer();
+      var best = loadBest();
+      var message = "You matched all " + chosen.length + " pairs in " + formatTime(seconds) +
+                    " with " + moves + " moves.";
+
+      if (best === null || seconds < best) {
+        saveBest(seconds);
+        message += " That's your best time yet.";
+      }
+
+      winEl.textContent = message;
+      winEl.hidden = false;
+      showBest();
+    }
+
+    document.getElementById("newGame").addEventListener("click", newGame);
+
+    document.querySelectorAll("#levelButtons button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        level = b.getAttribute("data-level");
+        document.querySelectorAll("#levelButtons button").forEach(function (other) {
+          other.setAttribute("aria-pressed", other === b ? "true" : "false");
+        });
+        newGame();
+      });
+    });
+
+    newGame();
+  </script>
+</body>
+</html>
